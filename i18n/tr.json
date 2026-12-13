@@ -1,0 +1,61 @@
+{
+  "age.focused": "odakta",
+  "age.earlier": "daha önce",
+  "age.notUsedYet": "henüz kullanılmadı",
+  "age.justNow": "az önce",
+  "age.secondsAgo": "%1 sn önce",
+  "age.minutesAgo": "%1 dk önce",
+  "age.hoursAgo": "%1 sa önce",
+  "age.daysAgo": "%1 gün önce",
+  "ageShort.now": "şimdi",
+  "ageShort.seconds": "%1sn",
+  "ageShort.minutes": "%1dk",
+  "ageShort.hours": "%1sa",
+  "ageShort.days": "%1gün",
+  "depth.twoHoursPlus": "2sa+",
+  "depth.surface": "yüzeyde",
+  "depth.fathoms": {
+    "one": "%1 kulaç",
+    "other": "%1 kulaç"
+  },
+  "workspace.scratchpad": "özel alan",
+  "caption.scratchpad": "özel alan %1",
+  "caption.workspace": "çalışma alanı %1",
+  "caption.tabOf": "sekme %1 / %2",
+  "caption.wantsAttention": "işlem bekliyor",
+  "empty.noMatch": "“%1” için pencere bulunamadı",
+  "empty.hint": "Düzenlemek için Backspace  ·  Temizlemek için Esc",
+  "summary.windows": {
+    "one": "%1 pencere",
+    "other": "%1 pencere"
+  },
+  "summary.workspaces": {
+    "one": "%1 çalışma alanı",
+    "other": "%1 çalışma alanı"
+  },
+  "filter.placeholder": "süzmek için yazın",
+  "filter.of": "%1 / %2",
+  "hint.deeper": "derine",
+  "hint.dive": "gezin",
+  "hint.workspace": "çalışma alanı",
+  "hint.keepOpen": "açık tut",
+  "hint.cancel": "iptal",
+  "hint.goTo": "git",
+  "hint.focus": "odakla",
+  "hint.clear": "temizle",
+  "hint.close": "kapat",
+  "card.offScreen": "ekranın dışında · canlı önizleme yok",
+  "card.lastSeen": "son görülme: %1",
+  "map.empty": "boş",
+  "map.of": "%1 / %2",
+  "map.windows": {
+    "one": "%1 pencere",
+    "other": "%1 pencere"
+  },
+  "map.windowsOf": {
+    "one": "%1 / %2 pencere",
+    "other": "%1 / %2 pencere"
+  },
+  "map.onScreen": "ekranda",
+  "map.noWindows": "pencere yok"
+}

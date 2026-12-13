@@ -11,6 +11,7 @@ Item {
   id: map
 
   property var controller: null
+  property var tr: null
   property var view: null
   required property var theme
   required property var appearance
@@ -71,6 +72,7 @@ Item {
 
       delegate: WorkspaceCard {
         controller: map.controller
+        tr: map.tr
         view: map.view
         theme: map.theme
         appearance: map.appearance

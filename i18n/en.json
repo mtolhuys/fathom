@@ -1,0 +1,61 @@
+{
+  "age.focused": "focused",
+  "age.earlier": "earlier",
+  "age.notUsedYet": "not used yet",
+  "age.justNow": "just now",
+  "age.secondsAgo": "%1 s ago",
+  "age.minutesAgo": "%1 min ago",
+  "age.hoursAgo": "%1 h ago",
+  "age.daysAgo": "%1 d ago",
+  "ageShort.now": "now",
+  "ageShort.seconds": "%1s",
+  "ageShort.minutes": "%1m",
+  "ageShort.hours": "%1h",
+  "ageShort.days": "%1d",
+  "depth.twoHoursPlus": "2h+",
+  "depth.surface": "at the surface",
+  "depth.fathoms": {
+    "one": "%1 fathom",
+    "other": "%1 fathoms"
+  },
+  "workspace.scratchpad": "scratchpad",
+  "caption.scratchpad": "scratchpad %1",
+  "caption.workspace": "workspace %1",
+  "caption.tabOf": "tab %1 of %2",
+  "caption.wantsAttention": "wants attention",
+  "empty.noMatch": "No window matches “%1”",
+  "empty.hint": "Backspace to edit  ·  Esc to clear",
+  "summary.windows": {
+    "one": "%1 window",
+    "other": "%1 windows"
+  },
+  "summary.workspaces": {
+    "one": "%1 workspace",
+    "other": "%1 workspaces"
+  },
+  "filter.placeholder": "type to filter",
+  "filter.of": "%1 of %2",
+  "hint.deeper": "deeper",
+  "hint.dive": "dive",
+  "hint.workspace": "workspace",
+  "hint.keepOpen": "keep open",
+  "hint.cancel": "cancel",
+  "hint.goTo": "go to",
+  "hint.focus": "focus",
+  "hint.clear": "clear",
+  "hint.close": "close",
+  "card.offScreen": "off screen · no live preview",
+  "card.lastSeen": "last seen %1",
+  "map.empty": "empty",
+  "map.of": "%1 of %2",
+  "map.windows": {
+    "one": "%1 window",
+    "other": "%1 windows"
+  },
+  "map.windowsOf": {
+    "one": "%1 of %2 window",
+    "other": "%1 of %2 windows"
+  },
+  "map.onScreen": "on screen",
+  "map.noWindows": "no windows"
+}

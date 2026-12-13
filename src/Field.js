@@ -12,6 +12,38 @@
 
 // ------------------------------------------------------------ labels
 
+function fmt(template, a1, a2) {
+    var args = [a1, a2];
+    return String(template || "").replace(/%([12])/g, function(m, idx) {
+        var val = args[Number(idx) - 1];
+        return val === undefined ? m : String(val);
+    });
+}
+
+function t(tr, key, fallback) {
+    if (tr && typeof tr.t === "function") return tr.t(key, fallback);
+    return fallback;
+}
+
+function tn(tr, key, count, fallback) {
+    if (tr && typeof tr.tn === "function") return tr.tn(key, count, fallback);
+    return fallback;
+}
+
+function foldCase(text, locale) {
+    var s = String(text || "");
+    var lang = String(locale || "").toLowerCase().split(/[-_]/)[0];
+    if (lang === "tr" || lang === "az") {
+        s = s.replace(/\u0130/g, "i").replace(/I/g, "\u0131");
+        try {
+            return s.toLocaleLowerCase(locale);
+        } catch (e) {
+            return s.toLowerCase();
+        }
+    }
+    return s.toLowerCase();
+}
+
 function titleCase(word) {
     return word ? word.charAt(0).toUpperCase() + word.slice(1) : "";
 }
@@ -44,46 +76,48 @@ function themeIconName(name) {
 // How long ago a window last had focus, for captions and plane labels. An
 // estimated age (seeded from Hyprland's focus order when the shell started)
 // is not printed as if it were measured.
-function ageLabel(seconds, active, estimated) {
-    if (active) return "focused";
-    if (estimated) return "earlier";
+function ageLabel(seconds, active, estimated, tr) {
+    if (active) return t(tr, "age.focused", "focused");
+    if (estimated) return t(tr, "age.earlier", "earlier");
     var value = Number(seconds);
-    if (!isFinite(value)) return "not used yet";
-    if (value < 10) return "just now";
-    if (value < 60) return Math.floor(value) + " s ago";
-    if (value < 3600) return Math.floor(value / 60) + " min ago";
-    if (value < 86400) return Math.floor(value / 3600) + " h ago";
-    return Math.floor(value / 86400) + " d ago";
+    if (!isFinite(value)) return t(tr, "age.notUsedYet", "not used yet");
+    if (value < 10) return t(tr, "age.justNow", "just now");
+    if (value < 60) return fmt(t(tr, "age.secondsAgo", "%1 s ago"), Math.floor(value));
+    if (value < 3600) return fmt(t(tr, "age.minutesAgo", "%1 min ago"), Math.floor(value / 60));
+    if (value < 86400) return fmt(t(tr, "age.hoursAgo", "%1 h ago"), Math.floor(value / 3600));
+    return fmt(t(tr, "age.daysAgo", "%1 d ago"), Math.floor(value / 86400));
 }
 
 // The short form for tight labels: "now", "40s", "12m", "3h", "2d".
-function ageShort(seconds, active, estimated) {
-    if (active) return "now";
+function ageShort(seconds, active, estimated, tr) {
+    if (active) return t(tr, "ageShort.now", "now");
     if (estimated) return "";
     var value = Number(seconds);
     if (!isFinite(value)) return "";
-    if (value < 10) return "now";
-    if (value < 60) return Math.floor(value) + "s";
-    if (value < 3600) return Math.floor(value / 60) + "m";
-    if (value < 86400) return Math.floor(value / 3600) + "h";
-    return Math.floor(value / 86400) + "d";
+    if (value < 10) return t(tr, "ageShort.now", "now");
+    if (value < 60) return fmt(t(tr, "ageShort.seconds", "%1s"), Math.floor(value));
+    if (value < 3600) return fmt(t(tr, "ageShort.minutes", "%1m"), Math.floor(value / 60));
+    if (value < 86400) return fmt(t(tr, "ageShort.hours", "%1h"), Math.floor(value / 3600));
+    return fmt(t(tr, "ageShort.days", "%1d"), Math.floor(value / 86400));
 }
 
 // The gauge's marks: depth d is 30 * (2^d - 1) seconds ago.
-function depthMarkLabel(depth) {
+function depthMarkLabel(depth, tr) {
     var d = Math.round(Number(depth) || 0);
-    if (d <= 0) return "now";
-    if (d >= 8) return "2h+";
-    return ageShort(30 * (Math.pow(2, d) - 1), false, false);
+    if (d <= 0) return t(tr, "ageShort.now", "now");
+    if (d >= 8) return t(tr, "depth.twoHoursPlus", "2h+");
+    return ageShort(30 * (Math.pow(2, d) - 1), false, false, tr);
 }
 
 // "2.3 fathoms", "1 fathom". Depth is Fathom's unit for how far back a window
 // was used; an estimated age has no reading.
-function fathomLabel(depth, active, estimated) {
+function fathomLabel(depth, active, estimated, tr) {
     if (active || estimated) return "";
     var d = Math.round(Math.max(0, Number(depth) || 0) * 10) / 10;
-    if (d === 0) return "at the surface";
-    return d + (d === 1 ? " fathom" : " fathoms");
+    if (d === 0) return t(tr, "depth.surface", "at the surface");
+    var pluralCount = d === 1 ? 1 : (Math.floor(d) === 1 ? 2 : d);
+    var fallback = d === 1 ? "%1 fathom" : "%1 fathoms";
+    return fmt(tn(tr, "depth.fathoms", pluralCount, fallback), d);
 }
 
 function isSpecialName(name) {
@@ -91,11 +125,11 @@ function isSpecialName(name) {
 }
 
 // "special:scratch" -> "scratch", "special" -> "scratchpad", "3" -> "3".
-function workspaceLabel(name, id) {
+function workspaceLabel(name, id, tr) {
     var text = String(name || "");
     if (isSpecialName(text)) {
         var rest = text.replace(/^special:?/, "");
-        return rest || "scratchpad";
+        return rest || t(tr, "workspace.scratchpad", "scratchpad");
     }
     if (text) return text.replace(/^name:/, "");
     return id === null || id === undefined ? "?" : String(id);
@@ -103,17 +137,17 @@ function workspaceLabel(name, id) {
 
 // ------------------------------------------------------------ filter
 
-function normalizeQuery(query) {
-    return String(query || "").toLowerCase().replace(/\s+/g, " ").replace(/^ /, "");
+function normalizeQuery(query, locale) {
+    return foldCase(query, locale).replace(/\s+/g, " ").replace(/^ /, "");
 }
 
 // Every space-separated token must appear in the app name, app id, title or
 // workspace name. Case-insensitive, in any order.
-function matchesQuery(entry, query) {
-    var tokens = normalizeQuery(query).split(" ");
+function matchesQuery(entry, query, locale) {
+    var tokens = normalizeQuery(query, locale).split(" ");
     if (!entry) return false;
     var fields = [entry.appName, entry.appId, entry.title, workspaceLabel(entry.workspaceName, entry.workspaceId)];
-    var haystack = fields.join(" ").toLowerCase();
+    var haystack = foldCase(fields.join(" "), locale);
     for (var i = 0; i < tokens.length; i++) {
         if (tokens[i] && haystack.indexOf(tokens[i]) === -1) return false;
     }
@@ -123,7 +157,7 @@ function matchesQuery(entry, query) {
 // Entry indices shown, front to back: not closed, matching the query,
 // and matching scratchpad visibility setting.
 // `closed` maps an entry address to true.
-function visibleOrder(entries, closed, query, showScratchpads) {
+function visibleOrder(entries, closed, query, showScratchpads, locale) {
     var list = entries && entries.length !== undefined ? entries : [];
     var gone = closed || {};
     var order = [];
@@ -132,7 +166,7 @@ function visibleOrder(entries, closed, query, showScratchpads) {
         var entry = list[i];
         if (!entry || gone[entry.address]) continue;
         if (!includeScratchpads && isSpecialName(entry.workspaceName)) continue;
-        if (!matchesQuery(entry, query)) continue;
+        if (!matchesQuery(entry, query, locale)) continue;
         order.push(i);
     }
     return order;

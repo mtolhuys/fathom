@@ -23,6 +23,7 @@ Item {
 
   // Set by FieldView.
   property var controller: null
+  property var tr: null
   required property var theme
   required property var appearance
   property var stage: null
@@ -230,7 +231,7 @@ Item {
       font.family: Commons.Style.font.family
       font.pixelSize: Math.max(9, Math.min(11 * card.textUnit, card.headerHeight * 0.4))
       textFormat: Text.PlainText
-      text: card.entry ? Field.ageShort(card.entry.seconds, card.entry.active, card.entry.estimated) : ""
+      text: card.entry ? Field.ageShort(card.entry.seconds, card.entry.active, card.entry.estimated, card.tr) : ""
     }
   }
 
@@ -302,7 +303,7 @@ Item {
           font.family: Commons.Style.font.family
           font.pixelSize: Math.max(9, Math.min(11 * card.textUnit, frame.height * 0.042))
           textFormat: Text.PlainText
-          text: "off screen \u00b7 no live preview"
+          text: card.tr ? card.tr.t("card.offScreen", "off screen \u00b7 no live preview") : "off screen \u00b7 no live preview"
         }
       }
 
@@ -358,7 +359,8 @@ Item {
           const snapshot = card.snapshot
           if (!snapshot || !card.controller) return ""
           const seconds = Math.max(0, (card.controller.openedAtMs - snapshot.takenAt) / 1000)
-          return "last seen " + Field.ageLabel(seconds, false, false)
+          const age = Field.ageLabel(seconds, false, false, card.tr)
+          return Field.fmt(card.tr ? card.tr.t("card.lastSeen", "last seen %1") : "last seen %1", age)
         }
       }
     }

@@ -18,6 +18,7 @@ Item {
   id: gauge
 
   property var controller: null
+  property var tr: null
   required property var theme
   property real unit: 1
   property real textUnit: unit
@@ -99,7 +100,7 @@ Item {
         font.family: Commons.Style.font.family
         font.pixelSize: 10 * gauge.textUnit
         textFormat: Text.PlainText
-        text: Field.depthMarkLabel(tick.index)
+        text: Field.depthMarkLabel(tick.index, gauge.tr)
       }
     }
   }
