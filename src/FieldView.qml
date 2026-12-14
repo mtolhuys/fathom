@@ -17,6 +17,14 @@ Item {
   id: view
 
   property var controller: null
+  Commons.Translations { id: translations; directory: Qt.resolvedUrl("../i18n") }
+  readonly property alias strings: translations
+  readonly property var tr: ({
+    locale: translations.language,
+    strings: translations.strings,
+    t: function(k, f) { return translations.t(k, f) },
+    tn: function(k, c, f) { return translations.tn(k, c, f) }
+  })
   // Omarchy's current wallpaper, the link its own background and lock plugins
   // read, as a URL encoded the way Omarchy's Util.fileUrl does it.
   readonly property string wallpaperPath: Quickshell.env("HOME")
@@ -205,6 +213,7 @@ Item {
 
       delegate: WindowPlane {
         controller: view.controller
+        tr: view.tr
         theme: view.theme
         appearance: view.appearance
         stage: view.stage
@@ -225,6 +234,7 @@ Item {
     height: view.stage.frontY + view.stage.frontHeight / 2 - view.deepTop
     visible: view.gaugeWidth > 0
     controller: view.controller
+    tr: view.tr
     theme: view.theme
     unit: view.unit
     textUnit: view.textUnit
@@ -245,6 +255,7 @@ Item {
       objectName: "flatGauge"
 
       controller: view.controller
+      tr: view.tr
       theme: view.theme
       unit: view.unit
       textUnit: view.textUnit
@@ -313,14 +324,17 @@ Item {
           if (!entry) return ""
           const parts = []
           if (entry.appName) parts.push(entry.appName)
-          const workspace = Field.workspaceLabel(entry.workspaceName, entry.workspaceId)
-          parts.push(Field.isSpecialName(entry.workspaceName) ? "scratchpad " + workspace : "workspace " + workspace)
+          const workspace = Field.workspaceLabel(entry.workspaceName, entry.workspaceId, view.tr)
+          parts.push(Field.isSpecialName(entry.workspaceName)
+            ? Field.fmt(view.tr.t("caption.scratchpad", "scratchpad %1"), workspace)
+            : Field.fmt(view.tr.t("caption.workspace", "workspace %1"), workspace))
           const tab = Focus.groupIndexFor(entry.address, entry.grouped)
-          if (tab > 0 && entry.grouped.length > 1) parts.push("tab " + tab + " of " + entry.grouped.length)
-          parts.push(Field.ageLabel(entry.seconds, entry.active, entry.estimated))
-          const reading = Field.fathomLabel(entry.depth, entry.active, entry.estimated)
+          if (tab > 0 && entry.grouped.length > 1)
+            parts.push(Field.fmt(view.tr.t("caption.tabOf", "tab %1 of %2"), tab, entry.grouped.length))
+          parts.push(Field.ageLabel(entry.seconds, entry.active, entry.estimated, view.tr))
+          const reading = Field.fathomLabel(entry.depth, entry.active, entry.estimated, view.tr)
           if (reading) parts.push(reading)
-          if (entry.toplevel && entry.toplevel.urgent) parts.push("wants attention")
+          if (entry.toplevel && entry.toplevel.urgent) parts.push(view.tr.t("caption.wantsAttention", "wants attention"))
           return parts.join("  ·  ")
         }
       }
@@ -353,7 +367,7 @@ Item {
       font.family: Commons.Style.font.family
       font.pixelSize: 20 * view.textUnit
       textFormat: Text.PlainText
-      text: "No window matches “" + (view.controller ? view.controller.filterText : "") + "”"
+      text: Field.fmt(view.tr.t("empty.noMatch", "No window matches “%1”"), view.controller ? view.controller.filterText : "")
     }
 
     Text {
@@ -362,7 +376,7 @@ Item {
       font.family: Commons.Style.font.family
       font.pixelSize: 13 * view.textUnit
       textFormat: Text.PlainText
-      text: "Backspace to edit  ·  Esc to clear"
+      text: view.tr.t("empty.hint", "Backspace to edit  ·  Esc to clear")
     }
   }
 
@@ -385,8 +399,9 @@ Item {
       if (!controller) return ""
       const windows = controller.order.length
       const workspaces = controller.groups.filter(group => group.entries.some(index => controller.slots[index] >= 0)).length
-      return windows + (windows === 1 ? " window" : " windows") + "  \u00b7  "
-        + workspaces + (workspaces === 1 ? " workspace" : " workspaces")
+      return Field.fmt(view.tr.tn("summary.windows", windows, windows === 1 ? "%1 window" : "%1 windows"), windows)
+        + "  \u00b7  "
+        + Field.fmt(view.tr.tn("summary.workspaces", workspaces, workspaces === 1 ? "%1 workspace" : "%1 workspaces"), workspaces)
     }
   }
 
@@ -434,7 +449,7 @@ Item {
         font.family: Commons.Style.font.family
         font.pixelSize: 14 * view.textUnit
         textFormat: Text.PlainText
-        text: view.filtering ? view.controller.filterText : "type to filter"
+        text: view.filtering ? view.controller.filterText : view.tr.t("filter.placeholder", "type to filter")
       }
 
       Rectangle {
@@ -452,7 +467,7 @@ Item {
         font.family: Commons.Style.font.family
         font.pixelSize: 12 * view.textUnit
         textFormat: Text.PlainText
-        text: view.controller ? view.controller.order.length + " of " + view.controller.field.length : ""
+        text: view.controller ? Field.fmt(view.tr.t("filter.of", "%1 of %2"), view.controller.order.length, view.controller.field.length) : ""
       }
     }
   }
@@ -471,8 +486,20 @@ Item {
 
     Repeater {
       model: view.holding
-        ? [["Tab", "deeper"], ["↑↓", "dive"], ["←→", "workspace"], ["Space", "keep open"], ["Esc", "cancel"]]
-        : [["↑↓", "dive"], ["←→", "workspace"], ["1–9", "go to"], ["Enter", "focus"], ["Esc", view.filtering ? "clear" : "close"]]
+        ? [
+            ["Tab", view.tr.t("hint.deeper", "deeper")],
+            ["↑↓", view.tr.t("hint.dive", "dive")],
+            ["←→", view.tr.t("hint.workspace", "workspace")],
+            ["Space", view.tr.t("hint.keepOpen", "keep open")],
+            ["Esc", view.tr.t("hint.cancel", "cancel")]
+          ]
+        : [
+            ["↑↓", view.tr.t("hint.dive", "dive")],
+            ["←→", view.tr.t("hint.workspace", "workspace")],
+            ["1–9", view.tr.t("hint.goTo", "go to")],
+            ["Enter", view.tr.t("hint.focus", "focus")],
+            ["Esc", view.filtering ? view.tr.t("hint.clear", "clear") : view.tr.t("hint.close", "close")]
+          ]
 
       delegate: Row {
         id: hint
@@ -533,6 +560,7 @@ Item {
     height: view.mapHeight
     y: view.height - view.margin - height
     controller: view.controller
+    tr: view.tr
     view: view
     theme: view.theme
     appearance: view.appearance

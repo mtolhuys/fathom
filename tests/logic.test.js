@@ -755,3 +755,49 @@ test('only the one window that already has the focus goes without a focus reques
   assert.equal(Focus.needsFocusRequest(entry, 'b2', 1, 1), true);
   assert.equal(Focus.needsFocusRequest(entry, 'a1', 1, 2), true, 'with more windows nothing changes');
 });
+
+test('labels localize through tr and fall back to English when omitted', () => {
+  const dict = {
+    'age.focused': 'odakta',
+    'age.minutesAgo': '%1 dk önce',
+    'ageShort.now': 'şimdi',
+    'ageShort.hours': '%1sa',
+    'depth.twoHoursPlus': '2sa+',
+    'depth.surface': 'yüzeyde',
+    'depth.fathoms': { one: '%1 kulaç', other: '%1 kulaç' },
+    'workspace.scratchpad': 'özel alan'
+  };
+  const tr = {
+    t: (k, f) => (typeof dict[k] === 'string' ? dict[k] : f),
+    tn: (k, c, f) => {
+      const v = dict[k];
+      if (v && typeof v === 'object') return Number(c) === 1 ? v.one : v.other;
+      return typeof v === 'string' ? v : f;
+    }
+  };
+  assert.equal(Field.ageLabel(0, true, false, tr), 'odakta');
+  assert.equal(Field.ageLabel(185, false, false, tr), '3 dk önce');
+  assert.equal(Field.ageShort(0, true, false, tr), 'şimdi');
+  assert.equal(Field.ageShort(7300, false, false, tr), '2sa');
+  assert.equal(Field.depthMarkLabel(0, tr), 'şimdi');
+  assert.equal(Field.depthMarkLabel(8, tr), '2sa+');
+  assert.equal(Field.fathomLabel(0, false, false, tr), 'yüzeyde');
+  assert.equal(Field.fathomLabel(1, false, false, tr), '1 kulaç');
+  assert.equal(Field.fathomLabel(2.3, false, false, tr), '2.3 kulaç');
+  assert.equal(Field.fathomLabel(1.5, false, false), '1.5 fathoms');
+  assert.equal(Field.workspaceLabel('special', -99, tr), 'özel alan');
+  assert.equal(Field.fmt('%1 of %2', '$&', '%2'), '$& of %2');
+});
+
+test('the filter folds Turkish I/İ and ı/i accurately under tr locale', () => {
+  const entries = [
+    entry('a1', { title: 'İndirilenler' }),
+    entry('b2', { title: 'Isı Ölçer' })
+  ];
+  assert.equal(Field.matchesQuery(entries[0], 'indir', 'tr'), true);
+  assert.equal(Field.matchesQuery(entries[0], 'İNDİR', 'tr'), true);
+  assert.equal(Field.matchesQuery(entries[1], 'ısı', 'tr'), true);
+  assert.equal(Field.matchesQuery(entries[1], 'ISI', 'tr'), true);
+  assert.equal(Field.matchesQuery(entries[1], 'isi', 'tr'), false);
+  assert.deepEqual(Array.from(Field.visibleOrder(entries, {}, 'ısı', true, 'tr')), [1]);
+});

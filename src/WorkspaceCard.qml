@@ -21,6 +21,7 @@ Item {
 
   // Set by WorkspaceMap.
   property var controller: null
+  property var tr: null
   property var view: null
   required property var theme
   required property var appearance
@@ -103,7 +104,7 @@ Item {
         font.bold: true
         font.italic: card.group.special
         textFormat: Text.PlainText
-        text: card.group.label
+        text: Field.workspaceLabel(card.group.name, card.group.id, card.tr)
       }
 
       Text {
@@ -114,9 +115,18 @@ Item {
         textFormat: Text.PlainText
         text: {
           const total = card.group.entries.length
-          if (total === 0) return "empty"
-          const count = card.shownCount < total ? card.shownCount + " of " + total : String(total)
-          return card.width > 150 * card.unit ? count + (total === 1 ? " window" : " windows") : count
+          if (total === 0) return card.tr ? card.tr.t("map.empty", "empty") : "empty"
+          if (card.width <= 150 * card.unit) {
+            if (card.shownCount < total)
+              return Field.fmt(card.tr ? card.tr.t("map.of", "%1 of %2") : "%1 of %2", card.shownCount, total)
+            return String(total)
+          }
+          if (card.shownCount < total) {
+            const fallbackOf = total === 1 ? "%1 of %2 window" : "%1 of %2 windows"
+            return Field.fmt(card.tr ? card.tr.tn("map.windowsOf", total, fallbackOf) : fallbackOf, card.shownCount, total)
+          }
+          const fallback = total === 1 ? "%1 window" : "%1 windows"
+          return Field.fmt(card.tr ? card.tr.tn("map.windows", total, fallback) : fallback, total)
         }
       }
     }
@@ -152,7 +162,7 @@ Item {
         font.family: Commons.Style.font.family
         font.pixelSize: 10 * card.textUnit
         textFormat: Text.PlainText
-        text: "on screen"
+        text: card.tr ? card.tr.t("map.onScreen", "on screen") : "on screen"
       }
     }
   }
@@ -187,7 +197,7 @@ Item {
       font.family: Commons.Style.font.family
       font.pixelSize: 10 * card.textUnit
       textFormat: Text.PlainText
-      text: "no windows"
+      text: card.tr ? card.tr.t("map.noWindows", "no windows") : "no windows"
     }
 
     Repeater {
