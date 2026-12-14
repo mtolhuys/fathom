@@ -98,7 +98,7 @@ fi
 gh issue edit "$issue" --repo "$marketplace" --body-file "$work/new.md" >/dev/null
 printf 'Edited %s; waiting for the marketplace to validate %s...\n' "$issue" "$commit"
 for _ in {1..24}; do
-  if omakit watch "$issue" . 2>&1 | grep -q 'VALIDATION CURRENT'; then
+  if grep -q 'VALIDATION CURRENT' <<<"$(omakit watch "$issue" . 2>&1)"; then
     printf 'Revalidated: %s is the validated commit.\n' "$commit"
     exit 0
   fi
