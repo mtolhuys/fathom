@@ -70,7 +70,10 @@ Fathom runs inside Maarten's working session. These hold without exception:
 - Do not touch `~/.config/omarchy` outside this plugin's own directory. Enabling
   the plugin through `omarchy plugin enable` (which adds its entry to
   `shell.json`) is the one sanctioned exception.
-- All code, identifiers, comments and user-facing text in English.
+- All code, identifiers and comments in English. Every user-facing string is
+  written in English where it is used, as the fallback of `tr.t(key, ...)`
+  or `tr.tn(key, count, ...)`, and its key goes into `i18n/en.json`;
+  translations live in `i18n/<code>.json` beside it.
 - No agent instruction file (`AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `.mcp.json`,
   `.claude/`, `.codex/`) is ever tracked; this contract lives here, and
   `tests/manifest.test.sh` holds that line.
@@ -104,6 +107,12 @@ Fathom runs inside Maarten's working session. These hold without exception:
   holds `show-scratchpads` and `open-on-single`, which `Fathom.qml` binds to:
   every `[fathom]` key is read through `Color.pick` there, since a plugin
   gets no settings of its own from the shell.
+- Strings come from `FieldView.tr`, handed down like the theme. It reads
+  `src/Catalog.qml` (Omarchy's `Commons.Translations` over `i18n/`), which
+  FieldView loads through a Loader: the shell has had that type since 4.5.0
+  only, and on an older one the Loader fails alone and every label keeps its
+  English fallback. Never import `Commons.Translations` (or anything else
+  newer than Omarchy 4.0) in a file that loads unconditionally.
 - `src/FieldSurface.qml` is the only file that needs a real layer-shell window;
   the offscreen QML tests swap it for `tests/qml/FieldSurface.qml` and replace
   Quickshell with `tests/qml/stubs`. Keep everything else testable that way.

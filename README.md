@@ -257,9 +257,18 @@ Omarchy watches this user file and layers it over the current theme, so these
 preferences update live, even while the overlay is open, and survive theme
 changes and plugin updates. Themes may also provide the same `[fathom]`
 section in their own `shell.toml`.
-Fathom consumes the shell's existing values; it starts no process and performs
-no file I/O. Circular status markers and application icons (the lettered
+Fathom consumes the shell's existing values; it starts no process and writes
+no files. Circular status markers and application icons (the lettered
 tile for an app without one too) keep their shapes.
+
+## Languages
+
+Fathom speaks the language picked under Setup > Region > Language, on Omarchy
+4.5 or newer: English and Turkish (by yeggis) so far. An older Omarchy keeps it
+in English. Another language is one file: copy `i18n/en.json` to
+`i18n/<code>.json` (Omarchy's language code, `pt-BR` for example) and
+translate the values; a string the file leaves out stays English. Entries that
+count (`"one"`, `"other"`, ...) take the plural forms of that language.
 
 ## Update
 

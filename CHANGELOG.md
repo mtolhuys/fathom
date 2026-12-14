@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.7 (2026-12-14)
+
+- Fathom speaks the language picked under Setup > Region > Language, from
+  catalogs in `i18n/`, and now comes in Turkish. On an Omarchy before 4.5,
+  which has no catalogs for plugins, it stays in English. By yeggis (#18).
+- The filter folds the Turkish dotted and dotless i into a plain i, so "ısı"
+  finds "ISI" and "inkscape" finds "Inkscape" on any keyboard.
+
 ## 0.3.6 (2026-11-15)
 
 - `layout = "row"` in the `[fathom]` section of `shell.toml` lays the Deep out
