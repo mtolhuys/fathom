@@ -30,18 +30,11 @@ function tn(tr, key, count, fallback) {
     return fallback;
 }
 
-function foldCase(text, locale) {
-    var s = String(text || "");
-    var lang = String(locale || "").toLowerCase().split(/[-_]/)[0];
-    if (lang === "tr" || lang === "az") {
-        s = s.replace(/\u0130/g, "i").replace(/I/g, "\u0131");
-        try {
-            return s.toLocaleLowerCase(locale);
-        } catch (e) {
-            return s.toLowerCase();
-        }
-    }
-    return s.toLowerCase();
+// Lower case for the filter, with the Turkish dotted and dotless i folded
+// into a plain i on both sides: "ısı" finds "ISI", and "inkscape" still
+// finds "Inkscape" whatever the language.
+function foldCase(text) {
+    return String(text || "").replace(/[\u0130\u0131]/g, "i").toLowerCase();
 }
 
 function titleCase(word) {
@@ -137,17 +130,17 @@ function workspaceLabel(name, id, tr) {
 
 // ------------------------------------------------------------ filter
 
-function normalizeQuery(query, locale) {
-    return foldCase(query, locale).replace(/\s+/g, " ").replace(/^ /, "");
+function normalizeQuery(query) {
+    return foldCase(query).replace(/\s+/g, " ").replace(/^ /, "");
 }
 
 // Every space-separated token must appear in the app name, app id, title or
 // workspace name. Case-insensitive, in any order.
-function matchesQuery(entry, query, locale) {
-    var tokens = normalizeQuery(query, locale).split(" ");
+function matchesQuery(entry, query) {
+    var tokens = normalizeQuery(query).split(" ");
     if (!entry) return false;
     var fields = [entry.appName, entry.appId, entry.title, workspaceLabel(entry.workspaceName, entry.workspaceId)];
-    var haystack = foldCase(fields.join(" "), locale);
+    var haystack = foldCase(fields.join(" "));
     for (var i = 0; i < tokens.length; i++) {
         if (tokens[i] && haystack.indexOf(tokens[i]) === -1) return false;
     }
@@ -157,7 +150,7 @@ function matchesQuery(entry, query, locale) {
 // Entry indices shown, front to back: not closed, matching the query,
 // and matching scratchpad visibility setting.
 // `closed` maps an entry address to true.
-function visibleOrder(entries, closed, query, showScratchpads, locale) {
+function visibleOrder(entries, closed, query, showScratchpads) {
     var list = entries && entries.length !== undefined ? entries : [];
     var gone = closed || {};
     var order = [];
@@ -166,7 +159,7 @@ function visibleOrder(entries, closed, query, showScratchpads, locale) {
         var entry = list[i];
         if (!entry || gone[entry.address]) continue;
         if (!includeScratchpads && isSpecialName(entry.workspaceName)) continue;
-        if (!matchesQuery(entry, query, locale)) continue;
+        if (!matchesQuery(entry, query)) continue;
         order.push(i);
     }
     return order;

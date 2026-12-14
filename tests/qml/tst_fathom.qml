@@ -908,6 +908,28 @@ TestCase {
     compare(Hyprland.dispatches.length, 0)
   }
 
+  function findText(item, text) {
+    if (item.text === text) return item
+    for (let i = 0; i < item.children.length; i++) {
+      const found = findText(item.children[i], text)
+      if (found) return found
+    }
+    return null
+  }
+
+  function test_the_field_speaks_the_catalog_and_english_without_a_string() {
+    const fathom = createFathom()
+    FakeSystem.ipc("fathom").open()
+    wait(0)
+    const view = fathom.fieldView
+    verify(view.translations !== null, "Catalog.qml loads where the shell has Commons.Translations")
+    verify(findText(view, "type to filter"), "a string the catalog lacks stays English")
+    view.translations.strings = { "filter.placeholder": "süzmek için yazın" }
+    compare(view.tr.t("filter.placeholder", "type to filter"), "süzmek için yazın")
+    verify(findText(view, "süzmek için yazın"), "a language switch re-renders the labels")
+    compare(view.tr.t("hint.close", "close"), "close")
+  }
+
   function test_alt_letters_filter_while_holding() {
     const fathom = createFathom()
     openHeld(fathom)

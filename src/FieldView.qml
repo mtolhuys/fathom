@@ -17,14 +17,25 @@ Item {
   id: view
 
   property var controller: null
-  Commons.Translations { id: translations; directory: Qt.resolvedUrl("../i18n") }
-  readonly property alias strings: translations
-  readonly property var tr: ({
-    locale: translations.language,
-    strings: translations.strings,
-    t: function(k, f) { return translations.t(k, f) },
-    tn: function(k, c, f) { return translations.tn(k, c, f) }
-  })
+  // The catalogs in i18n/ (Catalog.qml), or null on a shell without them.
+  readonly property var translations: catalog.item
+  // t(key, fallback) and tn(key, count, fallback), handed down to every part
+  // that prints text. Rebuilt when the strings change, so a language switch
+  // re-renders the labels; without a catalog every label is its English
+  // fallback.
+  readonly property var tr: {
+    const source = view.translations
+    const strings = source ? source.strings : null
+    return {
+      strings: strings,
+      t: (key, fallback) => source ? source.t(key, fallback) : fallback,
+      tn: (key, count, fallback) => source ? source.tn(key, count, fallback) : fallback
+    }
+  }
+  Loader {
+    id: catalog
+    source: "Catalog.qml"
+  }
   // Omarchy's current wallpaper, the link its own background and lock plugins
   // read, as a URL encoded the way Omarchy's Util.fileUrl does it.
   readonly property string wallpaperPath: Quickshell.env("HOME")

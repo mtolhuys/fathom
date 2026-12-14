@@ -280,7 +280,7 @@ Item {
 
   function refreshOrder() {
     const previous = root.order
-    const next = Field.visibleOrder(root.field, root.closed, root.filterText, root.showScratchpads, surface.view.strings.language)
+    const next = Field.visibleOrder(root.field, root.closed, root.filterText, root.showScratchpads)
     root.order = next
     root.slots = Field.slotsFor(next, root.field.length)
     root.select(Field.reselect(next, root.selectedIndex, previous))
@@ -474,7 +474,7 @@ Item {
     root.syncPlaneModel(entries)
     root.monitorInfo = root.collectMonitors()
     root.groups = Field.workspaceGroups(entries, root.visibleWorkspaces(), root.visibleWorkspaceIds())
-    root.order = Field.visibleOrder(entries, root.closed, "", root.showScratchpads, surface.view.strings.language)
+    root.order = Field.visibleOrder(entries, root.closed, "", root.showScratchpads)
     root.slots = Field.slotsFor(root.order, entries.length)
     // A hidden scratchpad passes the selection to the window behind it.
     root.select(Field.reselect(root.order, Recency.initialSelection(entries.length, step), entries.map((entry, index) => index)))

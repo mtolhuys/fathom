@@ -789,15 +789,18 @@ test('labels localize through tr and fall back to English when omitted', () => {
   assert.equal(Field.fmt('%1 of %2', '$&', '%2'), '$& of %2');
 });
 
-test('the filter folds Turkish I/İ and ı/i accurately under tr locale', () => {
+test('the filter folds the Turkish dotted and dotless i into a plain i', () => {
   const entries = [
     entry('a1', { title: 'İndirilenler' }),
-    entry('b2', { title: 'Isı Ölçer' })
+    entry('b2', { title: 'Isı Ölçer' }),
+    entry('c3', { appName: 'Inkscape', title: 'drawing.svg' })
   ];
-  assert.equal(Field.matchesQuery(entries[0], 'indir', 'tr'), true);
-  assert.equal(Field.matchesQuery(entries[0], 'İNDİR', 'tr'), true);
-  assert.equal(Field.matchesQuery(entries[1], 'ısı', 'tr'), true);
-  assert.equal(Field.matchesQuery(entries[1], 'ISI', 'tr'), true);
-  assert.equal(Field.matchesQuery(entries[1], 'isi', 'tr'), false);
-  assert.deepEqual(Array.from(Field.visibleOrder(entries, {}, 'ısı', true, 'tr')), [1]);
+  assert.equal(Field.matchesQuery(entries[0], 'indir'), true);
+  assert.equal(Field.matchesQuery(entries[0], 'İNDİR'), true);
+  assert.equal(Field.matchesQuery(entries[1], 'ısı'), true);
+  assert.equal(Field.matchesQuery(entries[1], 'ISI'), true);
+  assert.equal(Field.matchesQuery(entries[1], 'isi'), true);
+  assert.equal(Field.matchesQuery(entries[2], 'ınkscape'), true, 'a Turkish keyboard still finds a Latin name');
+  assert.equal(Field.matchesQuery(entries[2], 'inkscape'), true);
+  assert.deepEqual(Array.from(Field.visibleOrder(entries, {}, 'ısı', true)), [1]);
 });
